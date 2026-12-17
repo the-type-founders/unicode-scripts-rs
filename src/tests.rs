@@ -21,6 +21,32 @@ impl From<Range> for [u32; 2] {
 }
 
 #[test]
+fn iter() {
+    let context = Context::default();
+    let scripts = context.iter().collect::<Vec<_>>();
+    assert_eq!(scripts.len(), 178);
+    assert!(
+        scripts
+            .windows(2)
+            .all(|pair| pair[0].0.code < pair[1].0.code)
+    );
+
+    let (script, ranges) = ok!(scripts.iter().find(|(script, _)| script.code == "Grek"));
+    assert_eq!(script.name, "Greek");
+    assert_eq!((script.count, script.total), (520, 520));
+    assert_eq!(
+        ranges[..3],
+        [[0x370, 0x373], [0x375, 0x377], [0x37a, 0x37d]]
+    );
+
+    // The ranges of each script give the script in full, and nothing of any other.
+    for (script, ranges) in scripts {
+        assert!(ranges.windows(2).all(|pair| pair[0][1] < pair[1][0]));
+        assert_eq!(context.detect(ranges.iter().copied(), 0.0), [script]);
+    }
+}
+
+#[test]
 fn noto_sans_gothic() {
     const CODEPOINTS: &str = "[0, 13, [32, 126], [160, 163], 165, [167, 171], [174, 176], 180, [182, 184], [186, 187], [191, 263], [266, 275], [278, 283], [286, 291], [294, 295], [298, 299], [302, 307], [310, 311], [313, 318], [321, 328], [330, 333], [336, 347], [350, 353], [356, 357], [362, 382], [461, 462], [536, 539], 567, [710, 711], 713, [728, 733], [768, 776], [778, 780], 786, [806, 808], 817, [7808, 7813], 7838, [7922, 7923], [8211, 8212], [8216, 8218], [8220, 8222], 8226, 8230, [8249, 8250], 8364, 8482, 8722, 9676, [66352, 66378]]";
 
@@ -157,7 +183,7 @@ fn proxima_nova_thai() {
 fn order() {
     // All Gothic and Deseret letters are given along with a single Latin one.
     let codes = Context::default()
-        .detect([[0x61, 0x61], [0x10330, 0x1034A], [0x10400, 0x1044F]], 0.0)
+        .detect([[0x61, 0x61], [0x10330, 0x1034a], [0x10400, 0x1044f]], 0.0)
         .into_iter()
         .map(|script| script.code)
         .collect::<Vec<_>>();

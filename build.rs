@@ -29,7 +29,7 @@ fn main() {
             let ranges = script
                 .ranges
                 .into_iter()
-                .map(|[start, end]| format!("({start},{end})"))
+                .map(|[start, end]| format!("[{start},{}]", end - 1))
                 .collect::<Vec<_>>()
                 .join(",");
             format!(
@@ -41,6 +41,6 @@ fn main() {
         .join(",");
     ok!(write!(
         file,
-        "const DATA: &[(&str, &str, usize, &[(u32, u32)])] = &[{data}];",
+        "const DATA: &[(&str, &str, usize, &[[u32; 2]])] = &[{data}];",
     ));
 }
